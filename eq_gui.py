@@ -8,13 +8,11 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QPushButton, QSlider, QCheckBox, QGroupBox, QMessageBox
 
-RATE, BLOCK_SAMPLES = 48000, 960
+RATE, BLOCK_SAMPLES = 48000, 240     #20ms to 5
 BLOCK_BYTES = BLOCK_SAMPLES * 2
 INPUT_SOURCE, OUTPUT_SINK, OUTPUT_SOURCE = "micswap_mic", "MICSWAP_EQ_SINK", "MICSWAP_EQ_MIC"
 SETTINGS_FILE = Path(__file__).with_name("micswap_settings.json")
 DEFAULT = {"last_preset":"broadcast", "custom":{"low_db":8.9,"mid_db":-8.3,"high_db":6.6,"mid_frequency":5000}, "gain_db":0.4, "reverb_enabled":False, "reverb_amount":0.08}
-
-
 
 
 
@@ -25,9 +23,6 @@ PRESETS = {
  "gaming":{"label":"4 Gaming","low_db":2,"mid_db":-4,"high_db":5,"mid_frequency":4000},
  "bright":{"label":"5 Bright","low_db":1,"mid_db":1,"high_db":6,"mid_frequency":4500},
  "custom":{"label":"6 Custom","low_db":8.9,"mid_db":-8.3,"high_db":6.6,"mid_frequency":5000}}
-
-
-
 
 
 def load_settings():
@@ -72,8 +67,9 @@ class Effects:
         self.high=HighShelfFilter(cutoff_frequency_hz=8000,gain_db=0)
         self.comp=Compressor(threshold_db=-24,ratio=1.5,attack_ms=69,release_ms=2160)
         self.reverb=Reverb(room_size=.25,damping=.5,wet_level=0,dry_level=1,width=1)
-        self.gain=Gain(gain_db=s["gain_db"]); self.limiter=Limiter(threshold_db=-1,release_ms=100)
-        self.board=Pedalboard([self.low,self.mid,self.high,self.comp,self.reverb,self.gain,self.limiter])
+        self.gain = Gain(gain_db=s["gain_db"])
+        self.limiter = Limiter(threshold_db=-1, release_ms=100)
+        self.board = Pedalboard([self.low, self.mid, self.high, self.gain, self.limiter])
         self.set_eq(s["custom"]); self.set_reverb(s["reverb_enabled"],s["reverb_amount"])
     def set_eq(self,v):
         with self.lock:
@@ -107,7 +103,7 @@ class AudioWorker(threading.Thread):
                 pending+=chunk
                 if len(pending)<BLOCK_BYTES: continue
                 block,pending=pending[:BLOCK_BYTES],pending[BLOCK_BYTES:]
-                play.stdin.write(self.e.process(block)); play.stdin.flush()
+                play.stdin.write(self.e.process(block))
                 if play.poll() is not None: raise RuntimeError(play.stderr.read().decode(errors="replace"))
         except Exception as ex:
             if not self.stop_event.is_set(): self.error=str(ex) or repr(ex)

@@ -1,12 +1,12 @@
 {
   "last_preset": "custom",
   "custom": {
-    "low_db": -12,
-    "mid_db": -12,
-    "high_db": 12,
-    "mid_frequency": 6586
+    "low_db": 1,
+    "mid_db": -6,
+    "high_db": -5,
+    "mid_frequency": 3170
   },
-  "gain_db": 0.4,
+  "gain_db": -5.0,
   "reverb_enabled": true,
   "reverb_amount": 0.5
 }
