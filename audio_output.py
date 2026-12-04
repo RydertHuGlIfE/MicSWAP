@@ -36,6 +36,7 @@ class AudioOutput:
         )
 
         self.running = True
+        self.started = False    #buffer rst flg fresh sess
         self.worker = threading.Thread(
             target=self._audio_worker,
             daemon=True,
@@ -43,6 +44,16 @@ class AudioOutput:
         self.worker.start()
 
         print(f"[OK] Audio output started: {self.sink_name}")
+
+
+    def restart(self):
+        self.stop()
+        self.start()
+        #fresh rst
+
+
+    def stop(self):
+        self.running = False
 
     def write(self, data):
         if not self.running:
@@ -80,8 +91,13 @@ class AudioOutput:
                         self.running = False
                         return
 
-                    self.process.stdin.write(frame)
-                    self.process.stdin.flush()
+                    try:
+                        self.process.stdin.write(frame)
+                        self.process.stdin.flush()
+                    except(BrokenPipeError, OSError):
+                        print("pw pipe broke")
+                        self.running = False
+                        return 
 
         except (BrokenPipeError, OSError) as exc:
             if self.running:

@@ -10,8 +10,7 @@ CHUNK_SIZE = 4096                  #same as main
 def main():
     print(f"reciever on {HOST}:{PORT}")
     print("waiting for dev")
-    audio = AudioOutput("null-sink")
-    audio.start()
+
 
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -22,7 +21,12 @@ def main():
             conn, addr = s.accept()
             print(f"conn at {addr}")
 
+            #fresh evertimer
+            audio = AudioOutput("null-sink")
+            audio.start()
+
             t_byt = 0
+            last_log = time.monotonic() 
 
             try:
                 with conn:
@@ -36,7 +40,7 @@ def main():
                         t_byt += len(data)    
 
                         now = time.monotonic()
-                        last_log = 0
+            
 
                         if now - last_log >= 1:
                                 print(
