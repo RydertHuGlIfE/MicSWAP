@@ -56,7 +56,9 @@ def main():
             except (ConnectionError, OSError) as exc:
                     print(f"\nSocket error: {exc}", flush=True)
 
-            print(f"\nSession total: {t_byt} bytes", flush=True)
+            finally:
+                audio.stop()
+                print(f"\nSession Total: {t_byt} bytes", flush=True)
 
 
 if __name__ == "__main__":

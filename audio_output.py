@@ -103,9 +103,6 @@ class AudioOutput:
             if self.running:
                 print(f"[ERROR] Audio output: {exc}")
 
-    def stop(self):
-        self.running = False
-
         if self.worker:
             self.worker.join(timeout=2)
 
