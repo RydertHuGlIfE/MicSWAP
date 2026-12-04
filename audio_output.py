@@ -9,14 +9,14 @@ SAMPLE_WIDTH = 2
 
 FRAME_MS = 20
 FRAME_BYTES = SAMPLE_RATE * CHANNELS * SAMPLE_WIDTH * FRAME_MS // 1000
-PREBUFFER_FRAMES = 5
+PREBUFFER_FRAMES = 1                      # set to 20ms
 
 
 class AudioOutput:
     def __init__(self, sink_name="null-sink"):
         self.sink_name = sink_name
         self.process = None
-        self.audio_queue = queue.Queue(maxsize=100)
+        self.audio_queue = queue.Queue(maxsize=4)               #2-0.4
         self.worker = None
         self.running = False
 

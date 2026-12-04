@@ -1,10 +1,11 @@
 
 from __future__ import annotations
-import json, subprocess, sys, threading, time
+import json, subprocess, sys, threading, time, os
 from pathlib import Path
 import numpy as np
 from pedalboard import Pedalboard, LowShelfFilter, PeakFilter, HighShelfFilter, Compressor, Reverb, Gain, Limiter
 from PySide6.QtCore import Qt, QTimer
+import os 
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QPushButton, QSlider, QCheckBox, QGroupBox, QMessageBox
 
@@ -92,8 +93,8 @@ class AudioWorker(threading.Thread):
             if p.poll() is None: p.terminate()
     def run(self):
         try:
-            cap=subprocess.Popen(["parec","--raw","--format=s16le",f"--rate={RATE}","--channels=1",f"--device={INPUT_SOURCE}"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,bufsize=0)
-            play=subprocess.Popen(["pacat","--playback","--raw","--format=s16le",f"--rate={RATE}","--channels=1",f"--device={OUTPUT_SINK}"],stdin=subprocess.PIPE,stderr=subprocess.PIPE,bufsize=0)
+            cap=subprocess.Popen(["parec","--raw","--format=s16le",f"--rate={RATE}","--channels=1",f"--device={INPUT_SOURCE}"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,bufsize=0,env={**os.environ,"PULSE_LATENCY_MSEC":"20"})
+            play=subprocess.Popen(["pacat","--playback","--raw","--format=s16le",f"--rate={RATE}","--channels=1",f"--device={OUTPUT_SINK}"],stdin=subprocess.PIPE,stderr=subprocess.PIPE,bufsize=0,env={**os.environ,"PULSE_LATENCY_MSEC":"20"})
             self.procs=[cap,play]; pending=b""
             while not self.stop_event.is_set():
                 chunk=cap.stdout.read(BLOCK_BYTES-len(pending))
