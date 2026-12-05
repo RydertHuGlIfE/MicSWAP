@@ -1,4 +1,3 @@
-Currently under alpha development 
+Made it alpha v0.0.1 
 
-
-FAAAAAAAAAAAAAAAAAAAAAA
+basic functionality is online, steps will be released soon 
